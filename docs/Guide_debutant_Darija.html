@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CallKacem · شرح المشروع من الصفر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#173b32;font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.95}header{background:#123b32;color:white;padding:38px max(5vw,20px)}header small{color:#c5e5c4}h1{font-size:clamp(28px,5vw,48px);line-height:1.4;margin:6px 0}h2{font-size:25px;margin:0 0 14px;color:#176c54}h3{font-size:20px;margin:20px 0 8px}p{margin:8px 0 14px}a{color:#176c54}header a{color:white}.layout{max-width:1460px;margin:auto;display:grid;grid-template-columns:235px minmax(0,1fr);gap:22px;padding:22px}.toc{position:sticky;top:12px;align-self:start;background:white;border:1px solid #dbe5df;border-radius:14px;padding:16px}.toc a{display:block;text-decoration:none;padding:5px 8px;border-radius:7px}.toc a:hover{background:#e3efe6}.toc b{display:block;margin-bottom:8px}section{background:white;border:1px solid #dbe5df;border-radius:15px;padding:22px;margin-bottom:18px;scroll-margin-top:12px}code,pre,.ltr{direction:ltr;unicode-bidi:isolate}code{display:inline-block;background:#e8f1eb;border-radius:5px;padding:0 5px;font-family:Consolas,monospace;font-size:.94em}pre{white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;background:#15352d;color:#f2fff4;padding:15px;border-radius:10px;line-height:1.65;font-family:Consolas,monospace}pre code{display:inline;background:none;padding:0;color:inherit}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #dbe5df;padding:9px;text-align:right;vertical-align:top}th{background:#e3efe6}.note{border-right:4px solid #176c54;background:#f0f6ed;padding:11px 15px;border-radius:8px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.card{background:#f4f7f4;border:1px solid #dbe5df;border-radius:10px;padding:12px}.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;direction:ltr}.flow span{background:#e3efe6;border:1px solid #a7c9b4;border-radius:8px;padding:8px 12px}.muted{color:#526c62}li{margin:4px 0}footer{padding:14px 0;color:#526c62}@media(max-width:850px){.layout{display:block;padding:12px}.toc{position:static;margin-bottom:12px}.toc a{display:inline-block}section{padding:15px}table{font-size:14px}}@media print{.toc{display:none}.layout{display:block}section{break-inside:avoid}header{color:#123b32;background:white}}
+</style></head>
+<body>
+<header><small>CALLKACEM · دليل تعليمي للمبتدئ</small><h1>شرح المشروع من الصفر</h1><p>من فكرة التطبيق حتى الملفات، البرمجة، قاعدة البيانات، وطريقة الاستعمال.</p></header>
+<div class="layout">
+<nav class="toc" aria-label="الفهرس"><b>الفهرس</b>
+<a href="#idea">1 · فكرة المشروع</a><a href="#basics">2 · مفاهيم البداية</a><a href="#run">3 · التشغيل</a><a href="#tree">4 · تنظيم الملفات</a><a href="#front">5 · الواجهة</a><a href="#back">6 · السيرفر</a><a href="#db">7 · قاعدة البيانات</a><a href="#api">8 · API</a><a href="#roles">9 · الأدوار</a><a href="#flow">10 · مثال كامل</a><a href="#search">11 · البحث والبلايص</a><a href="#docs">12 · الوثائق وUML</a><a href="#help">13 · المشاكل الشائعة</a><a href="#words">14 · قاموس صغير</a>
+</nav>
+<main>
+<section id="idea"><h2>1 · شنو هو CallKacem؟</h2>
+<p>CallKacem تطبيق ويب ديال تقاسم الرحلات. الطلبة والموظفين ديال نفس المؤسسة يقدرو يتلاقاو باش يشاركو رحلة وحدة فالطوموبيل.</p>
+<div class="grid"><div class="card"><b>Conducteur</b><p>السائق كيقترح رحلة فيها الانطلاق، الوجهة، الوقت وعدد البلايص.</p></div><div class="card"><b>Administrateur</b><p>المسؤول كيشوف الطلبات اللي كتسنى وكيأكدها أو كيرفضها.</p></div><div class="card"><b>Passager</b><p>الراكب كيقلب على رحلة مؤكدة من المؤسسة ديالو وكيحجز فيها.</p></div></div>
+<p>من بعد وقت الانطلاق، الراكب اللي عندو حجز مؤكد يقدر يعطي للسائق نقطة وتعليق.</p></section>
+<section id="basics"><h2>2 · الكلمات اللي خاصك تعرف</h2>
+<table><tr><th>المفهوم</th><th>الشرح البسيط</th></tr>
+<tr><td><b>Application web</b></td><td>برنامج كتستعملو من المتصفح.</td></tr>
+<tr><td><b>Frontend</b></td><td>الصفحات والأزرار والفورمات اللي كتشوف.</td></tr>
+<tr><td><b>Backend</b></td><td>السيرفر اللي كيتوصل بالطلبات وكيطبق قواعد التطبيق.</td></tr>
+<tr><td><b>Base de données</b></td><td>المكان اللي كتتخزن فيه الحسابات والرحلات والحجوزات.</td></tr>
+<tr><td><b>API</b></td><td>طريقة التواصل بين الواجهة والسيرفر عبر طلبات وأجوبة.</td></tr>
+<tr><td><b>JSON</b></td><td>صيغة كيتبادلو بها البيانات، بحال المثال اللي تحت.</td></tr></table>
+<pre><code>{ "origin": "Rabat", "destination": "Sale", "seats": 3 }</code></pre>
+<p>هاد المثال فيه أسماء الحقول والقيم ديالها. الواجهة تقدر ترسل معلومات الرحلة للسيرفر بهاد الشكل.</p>
+<div class="flow"><span>Browser / Frontend</span> → <span>API / Backend</span> ↔ <span>SQLite</span></div></section>
+<section id="run"><h2>3 · كيفاش تشغّل المشروع؟</h2>
+<p>خاص Node.js بإصدار 22.13 أو أحدث. باش تعرف الإصدار، حل CMD وكتب</p>
+<pre><code>node -v</code></pre>
+<p>دخل للمجلد اللي فيه <code>package.json</code> ومن بعد شغّل</p>
+<pre><code>cd /d C:\Users\PC\Desktop\CallKacem\CallKacem
+npm start</code></pre>
+<p>حل المتصفح ودخل للرابط <a class="ltr" href="http://127.0.0.1:3000">http://127.0.0.1:3000</a>. خلي CMD خدام. باش توقف السيرفر ضغط <b>Ctrl + C</b>.</p>
+<div class="note">المشروع كيستعمل مكونات Node.js المدمجة، وما محتاجش تثبيت حزم npm خارجية فهاد النسخة. إلا بدّلتي ملفات السيرفر، وقف وشغّل من جديد.</div>
+<h3>شنو كيدير package.json؟</h3><p>كيعرّف المشروع وأمر التشغيل. هادي هي الفكرة ديال أمر start الموجود فيه</p>
+<pre><code>{ "scripts": { "start": "node backend/server.js" } }</code></pre>
+<p>يعني ملي كتكتب <code>npm start</code> كيتشغّل ملف السيرفر.</p></section>
+<section id="tree"><h2>4 · فين كاين كلشي؟</h2>
+<pre><code>CallKacem/
+├── frontend/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
+├── backend/
+│   └── server.js
+├── data/
+│   └── callkacem.sqlite
+├── docs/
+│   ├── Cahier_des_charges.html
+│   ├── Charte_de_projet.html
+│   ├── Charte_graphique.html
+│   ├── Diagrammes_UML.html
+│   ├── Guide_utilisateur.html
+│   ├── diagrams/
+│   └── uml/
+├── package.json
+└── README.md</code></pre>
+<p><code>frontend</code> فيه اللي كيبان للمستخدم. <code>backend</code> فيه الخدمة ديال السيرفر. <code>data</code> فيه ملف قاعدة البيانات. <code>docs</code> فيه الشروحات والرسومات. <code>README.md</code> فيه معلومات التشغيل وبنية المشروع.</p></section>
+<section id="front"><h2>5 · Frontend بالتفصيل</h2>
+<h3>HTML · index.html</h3><p>HTML كيعطي الهيكل للصفحة. فهاد المشروع كاين رأس الصفحة، مكان الروابط، مكان المحتوى، وملف JavaScript اللي كيعمّر الصفحات.</p>
+<pre><code>&lt;nav id="nav"&gt;&lt;/nav&gt;
+&lt;main id="app"&gt;&lt;/main&gt;
+&lt;script type="module" src="/app.js"&gt;&lt;/script&gt;</code></pre>
+<p><code>nav</code> مكان التنقل و<code>app</code> المكان اللي كيبان فيه محتوى الصفحة الحالية.</p>
+<h3>CSS · style.css</h3><p>CSS كيتحكم فالألوان، الخطوط، المسافات، شكل الأزرار والبطاقات. مثلاً هاد المثال كيعطي لون ومسافة داخل زر</p>
+<pre><code>button {
+  background: #176c54;
+  color: white;
+  padding: 10px;
+}</code></pre>
+<p>هاد مثال تعليمي على CSS. التنسيقات الفعلية كاملة كاينة فـ <code>frontend/style.css</code>.</p>
+<h3>JavaScript · app.js</h3><p>JavaScript كيخلي الصفحة تتفاعل مع المستخدم. ملي كتضغط على زر، كتكتب ففورم، أو كتبدّل الصفحة، الدوال كتخدم وتبدّل المحتوى.</p>
+<table><tr><th>الدالة</th><th>الخدمة</th></tr>
+<tr><td><code>home()</code></td><td>كتعرض الصفحة الرئيسية.</td></tr>
+<tr><td><code>auth(register)</code></td><td>كتعرض فورم التسجيل أو الدخول.</td></tr>
+<tr><td><code>navigation()</code></td><td>كتجهز الروابط حسب الدور.</td></tr>
+<tr><td><code>search()</code></td><td>كتعرض فلاتر البحث والنتائج.</td></tr>
+<tr><td><code>publish()</code></td><td>كتعرض فورم اقتراح رحلة.</td></tr>
+<tr><td><code>admin()</code></td><td>كتعرض طلبات الرحلات اللي كتسنى القرار.</td></tr>
+<tr><td><code>history()</code></td><td>كتعرض الرحلات المقترحة أو الحجوزات.</td></tr>
+<tr><td><code>review(id)</code> و <code>reviews()</code></td><td>فورم التقييم ولائحة الآراء.</td></tr>
+<tr><td><code>api()</code></td><td>كتوصل الطلب للـ Backend وكتجيب الجواب.</td></tr>
+<tr><td><code>render()</code></td><td>كتحدد شنو هي الصفحة اللي خاصها تبان.</td></tr></table>
+<p>مثلاً الراكب كيضغط على Rechercher. الواجهة كتجمع الفلاتر، كتطلب النتائج من السيرفر، وكتعرض كل رحلة فبطاقة.</p></section>
+<section id="back"><h2>6 · Backend بالتفصيل</h2>
+<p>الـ Backend مكتوب بـ <b>JavaScript</b> وكيخدم على <b>Node.js</b>. الملف الرئيسي هو <code>backend/server.js</code>. نفس السيرفر كيقدم الواجهة والـ API.</p>
+<ol><li>كيتوصل بالطلب اللي رسلات الواجهة.</li><li>كيحدد العملية المطلوبة، بحال البحث أو الحجز.</li><li>كيطبق قواعد الخدمة، بحال عدد البلايص وتاريخ الانطلاق.</li><li>كيقرا أو كيكتب البيانات فـ SQLite.</li><li>كيرجع جواب JSON للواجهة.</li></ol>
+<p>فمثال الحجز، السيرفر كيشوف واش الرحلة مؤكدة، من نفس المؤسسة، الانطلاق باقي ما فاتش، والبلايص كافيين. إلا كان الراكب حجز نفس الرحلة من قبل، كيرفض حجز ثاني.</p>
+<h3>حالات الرحلة</h3>
+<table><tr><th>القيمة</th><th>المعنى</th></tr><tr><td><code>pending</code></td><td>En attente · كتسنى قرار المسؤول.</td></tr><tr><td><code>open</code></td><td>Confirmé · تقدر تبان فالبحث إلا كانت فالمستقبل.</td></tr><tr><td><code>rejected</code></td><td>Refusé · ما كتبانش للراكب فالبحث.</td></tr></table></section>
+<section id="db"><h2>7 · قاعدة البيانات SQLite وSQL</h2>
+<p><b>SQLite</b> هي قاعدة بيانات فملف واحد هو <code>data/callkacem.sqlite</code>. <b>SQL</b> هي اللغة اللي كنستعملو باش نقراو ونزيدو ونحدّثو البيانات.</p>
+<h3>الجداول الأربعة</h3>
+<table><tr><th>Table</th><th>شنو فيها؟</th></tr>
+<tr><td><code>users</code></td><td><code>id</code> رقم الحساب، <code>name</code> الاسم، <code>email</code> البريد، <code>school</code> المؤسسة، <code>password</code> حقل كلمة المرور، و<code>role</code> الدور.</td></tr>
+<tr><td><code>trips</code></td><td><code>id</code> رقم الرحلة، <code>driver</code> رقم السائق، <code>origin</code> الانطلاق، <code>destination</code> الوجهة، <code>departure</code> الوقت، <code>seats</code> البلايص، <code>status</code> الحالة.</td></tr>
+<tr><td><code>bookings</code></td><td><code>id</code> رقم الحجز، <code>trip</code> رقم الرحلة، <code>passenger</code> رقم الراكب، <code>seats</code> البلايص المحجوزة، <code>status</code> الحالة.</td></tr>
+<tr><td><code>reviews</code></td><td><code>id</code> رقم الرأي، <code>booking</code> رقم الحجز، <code>rating</code> النقطة من 1 حتى 5، <code>comment</code> التعليق.</td></tr></table>
+<h3>كيفاش مرتبطين؟</h3>
+<p>كل مستخدم عندو رقم <code>id</code>. الرحلة كتحتافظ برقم السائق فـ <code>driver</code>. الحجز كيربط الراكب بالرحلة، والرأي كيرتبط بالحجز.</p>
+<div class="flow"><span>users</span> → <span>trips</span> → <span>bookings</span> → <span>reviews</span></div>
+<p>السهم هنا كيبين المسار العام. الراكب حتى هو مرتبط بـ <code>bookings</code> عبر <code>passenger</code>. سائق واحد يقدر يقترح عدة رحلات، ورحلة وحدة تقدر يكون فيها عدة حجوزات. كل حجز عندو على الأكثر رأي واحد.</p>
+<h3>مثال بسيط على SQL</h3>
+<pre><code>SELECT origin, destination, departure
+FROM trips
+WHERE status = 'open';</code></pre>
+<p><code>SELECT</code> كتعني جيب هاد الحقول، <code>FROM</code> من الجدول، و<code>WHERE</code> بشرط معين. المثال كيبين غير فكرة الاستعلام، البحث الفعلي فيه شروط أخرى.</p>
+<p><code>INSERT</code> كيزيد سطر جديد، و<code>UPDATE</code> كيبدّل سطر موجود. مثلاً تأكيد الرحلة كيبدّل الحالة ديالها.</p></section>
+<section id="api"><h2>8 · كيفاش الواجهة كتهضر مع السيرفر؟</h2>
+<p>كل route هي عملية عندها عنوان وطريقة. <b>GET</b> كيتستعمل هنا لجلب المعلومات، و<b>POST</b> لإرسال عملية بحال إنشاء حساب أو حجز.</p>
+<table><tr><th>الطلب</th><th>الدور ديالو</th></tr>
+<tr><td><code>POST /api/register</code></td><td>إنشاء حساب.</td></tr>
+<tr><td><code>POST /api/login</code></td><td>الدخول للحساب.</td></tr>
+<tr><td><code>GET /api/me</code></td><td>جلب معلومات الحساب الحالي.</td></tr>
+<tr><td><code>POST /api/logout</code></td><td>الخروج من الحساب.</td></tr>
+<tr><td><code>GET /api/trips</code></td><td>البحث على الرحلات.</td></tr>
+<tr><td><code>POST /api/trips</code></td><td>إرسال اقتراح رحلة.</td></tr>
+<tr><td><code>GET /api/admin/trips</code></td><td>جلب الطلبات اللي كتسنى القرار.</td></tr>
+<tr><td><code>POST /api/admin/trips/{id}</code></td><td>تأكيد أو رفض رحلة محددة.</td></tr>
+<tr><td><code>POST /api/bookings</code></td><td>إنشاء حجز.</td></tr>
+<tr><td><code>GET /api/history</code></td><td>جلب تاريخ الرحلات أو الحجوزات.</td></tr>
+<tr><td><code>GET /api/reviews</code> و <code>POST /api/reviews</code></td><td>عرض الآراء أو إضافة رأي.</td></tr></table>
+<p><code>{id}</code> كتعني رقم الرحلة المعنية. منين السيرفر كيرجع الجواب، الواجهة كتبيّن النتيجة أو رسالة المشكل.</p></section>
+<section id="roles"><h2>9 · الصفحات والأدوار</h2>
+<p>فالواجهة كاين التسجيل والدخول، ومن بعد كل دور كيشوف المساحة ديالو. اسم المؤسسة خاصو يكون نفس الاسم عند السائق والراكب باش يبانوا ليه الرحلات.</p>
+<h3>Conducteur</h3><p>كيعمر فورم اقتراح الرحلة. خاص الانطلاق والوجهة يكونو مختلفين، الوقت يكون فالمستقبل، والبلايص من 1 حتى 9. كيتسجل الاقتراح فحالة En attente ويقدر يشوف الحالة فـ Historique.</p>
+<h3>Administrateur</h3><p>كيشوف الاقتراحات اللي كتسنى من جميع المؤسسات. كيراجع المعلومات وكيختار Confirmer أو Refuser. ما يقدرش يأكد رحلة فات وقت الانطلاق ديالها.</p>
+<h3>Passager</h3><p>كيقلب على رحلة مؤكدة ومستقبلية من نفس المؤسسة. كيختار عدد البلايص وكيحجز. من بعد كيلقى الحجز فـ Historique ويقدر يضيف Avis من بعد وقت الانطلاق.</p></section>
+<section id="flow"><h2>10 · مثال خطوة بخطوة</h2>
+<ol><li>أحمد كيسجل كـ Conducteur فمؤسسة اسمها CMC Tamessena.</li>
+<li>كيقترح رحلة من سلا للرباط غدا مع 08:30 وفيها 3 بلايص.</li>
+<li>الـ Backend كيخزنها فـ <code>trips</code> بحالة <code>pending</code>.</li>
+<li>المسؤول كيشوف الطلب وكيأكد الرحلة. الحالة كتولي <code>open</code>.</li>
+<li>سمير كيسجل كـ Passager بنفس اسم المؤسسة، وكيقلب على سلا → الرباط مع 08:30.</li>
+<li>كيحجز بلاصة. كيتزاد سطر فـ <code>bookings</code> وكيبقاو جوج بلايص.</li>
+<li>من بعد وقت الانطلاق، سمير يقدر يكتب رأي. كيتسجل فـ <code>reviews</code>.</li></ol>
+<div class="note">فكل مرحلة، الواجهة كتطلب الخدمة، السيرفر كيطبق القواعد، وقاعدة البيانات كتحتافظ بالنتيجة.</div></section>
+<section id="search"><h2>11 · البحث بالساعة والدقيقة والبلايص</h2>
+<p>فـ Rechercher كاينين Départ وDestination وDate وHeure de départ وPlaces. تقدر تخلي الساعة خاوية. إلا اخترتي مثلاً <code>08:30</code> كيبانو الرحلات اللي وقت الانطلاق ديالها كيطابق هاد الدقيقة حسب توقيت المتصفح.</p>
+<p>البحث كيراعي المؤسسة، الحالة المؤكدة، الوقت المستقبلي والفلاتر. إلا كانت الرحلة عامرة، كيبان <b>Trajet non disponible : complet.</b> وزر Réserver ما كيبانش. إلا تعمرات قبل ما يتسجل الحجز، السيرفر كيرفض الحجز وكيعطي السبب.</p>
+<p>عدد البلايص الباقية هو مجموع البلايص الأصلية ناقص مجموع البلايص المحجوزة فالحجوزات المؤكدة. إلى كانو 3 وتحجزو جوج، كتبقى بلاصة وحدة.</p></section>
+<section id="docs"><h2>12 · الوثائق وUML</h2>
+<table><tr><th>الملف</th><th>علاش كاين؟</th></tr>
+<tr><td><a href="Cahier_des_charges.html">Cahier des charges</a></td><td>الحاجيات، الوظائف وقواعد التطبيق.</td></tr>
+<tr><td><a href="Charte_de_projet.html">Charte de projet</a></td><td>أهداف المشروع، النطاق ومراحل الإنجاز.</td></tr>
+<tr><td><a href="Charte_graphique.html">Charte graphique</a></td><td>الألوان والخطوط ومكونات التصميم.</td></tr>
+<tr><td><a href="Diagrammes_UML.html">Diagrammes UML</a></td><td>الرسومات والشرح ديالها.</td></tr>
+<tr><td><a href="Guide_utilisateur.html">Guide utilisateur</a></td><td>كيفاش يستعمل كل واحد التطبيق.</td></tr></table>
+<p><b>Cas d’utilisation</b> كيبين شكون كيقدر يدير شنو. <b>Classes</b> كيبين البيانات والعلاقات، وفيه الأدوار الثلاثة. <b>Séquence</b> كيبين ترتيب التبادل بين المستخدم والواجهة والسيرفر وقاعدة البيانات.</p>
+<p>كل دياغرام عندو صفحة HTML بوحدو فمجلد <code>docs/uml</code>، والصور SVG فـ <code>docs/diagrams</code>.</p></section>
+<section id="help"><h2>13 · إلا ما خدمش شي حاجة</h2>
+<ul><li><b>ENOENT وpackage.json</b> · راك فالمجلد الغلط. دخل للمجلد الداخلي <code>CallKacem\CallKacem</code> وعاود <code>npm start</code>.</li>
+<li><b>المتصفح ما كيفتحش</b> · شوف واش CMD باقي خدام وواش بان رابط السيرفر.</li>
+<li><b>Aucun trajet disponible</b> · شوف واش اسم المؤسسة مطابق، والرحلة مؤكدة ووقت الانطلاق باقي فالمستقبل. جرّب تمسح فلاتر التاريخ والساعة والوجهة.</li>
+<li><b>الرحلة ما كتبانش</b> · السائق كيشوف الحالة فـ Historique، والمسؤول كيتأكد منها فـ Validation des trajets.</li>
+<li><b>التحديث ما بانش</b> · عاود شغّل السيرفر ودير <code>Ctrl + F5</code> فالمتصفح.</li></ul></section>
+<section id="words"><h2>14 · قاموس صغير</h2>
+<table><tr><th>الكلمة</th><th>المعنى</th></tr>
+<tr><td>Trajet</td><td>رحلة</td></tr><tr><td>Réservation</td><td>حجز</td></tr><tr><td>Place</td><td>بلاصة</td></tr><tr><td>Avis</td><td>تقييم وتعليق</td></tr><tr><td>Historique</td><td>السجل ديال العمليات السابقة</td></tr><tr><td>Filtre</td><td>شرط باش تضيق نتائج البحث</td></tr><tr><td>Variable</td><td>اسم كنربطوه بقيمة فالبرنامج</td></tr><tr><td>Fonction</td><td>جزء من الكود كينفذ مهمة</td></tr><tr><td>Relation</td><td>الربط بين جوج أنواع ديال البيانات</td></tr></table>
+<p class="muted">باش تقرا الكود براحة، بدا بـ index.html، من بعد app.js، من بعد server.js، وفي الأخير راجع الجداول والدياغرامات.</p></section>
+<footer>CallKacem · شرح تعليمي للنسخة الحالية من المشروع</footer>
+</main></div></body></html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cahier des charges CallKacem</title>
+<link rel="stylesheet" href="doc-style.css">
+</head>
+<body>
+<header>
+<small>CALLKACEM · SPÉCIFICATIONS</small>
+<h1>Cahier des charges</h1>
+<p>Application web de covoiturage local pour étudiants et employés.</p>
+</header>
+<main>
+<section>
+<h2>1. Présentation</h2>
+<p>CallKacem permet aux membres d’un établissement de partager leurs déplacements. Un conducteur propose un trajet. Un administrateur examine la demande. Un passager peut rechercher un trajet confirmé de son établissement et réserver des places.</p>
+</section>
+<section>
+<h2>2. Acteurs</h2>
+<table>
+<tr><th>Acteur</th><th>Actions disponibles</th></tr>
+<tr><td>Visiteur</td><td>Consulter l’accueil, créer un compte et se connecter.</td></tr>
+<tr><td>Passager</td><td>Filtrer les trajets confirmés de son établissement, réserver des places, consulter son historique et les avis de son établissement.</td></tr>
+<tr><td>Conducteur</td><td>Soumettre un trajet et consulter dans son historique le statut de ses propositions.</td></tr>
+<tr><td>Administrateur</td><td>Consulter les propositions en attente de tous les établissements, vérifier les informations et confirmer ou refuser chaque demande.</td></tr>
+</table>
+</section>
+<section>
+<h2>3. Fonctionnement des pages</h2>
+<ol>
+<li><b>Inscription et connexion</b> · Le membre renseigne son nom, son établissement, son email et son mot de passe. Il choisit Passager, Conducteur ou Administrateur. Le formulaire administrateur demande aussi le code configuré au démarrage du serveur.</li>
+<li><b>Espace conducteur</b> · Le conducteur indique le départ, la destination, la date, l’heure et le nombre de places, puis soumet le trajet à validation. Son historique affiche En attente, Confirmé ou Refusé.</li>
+<li><b>Espace administrateur</b> · La liste présente les demandes en attente avec le conducteur, l’établissement, les lieux, la date et les places. L’administrateur choisit Confirmer ou Refuser. Un départ passé ne peut pas être confirmé.</li>
+<li><b>Espace passager</b> · La recherche combine départ, destination, date et nombre de places. Le passager choisit un trajet confirmé et futur de son établissement puis indique le nombre de places à réserver.</li>
+<li><b>Historique et avis</b> · Le membre consulte ses propositions ou ses réservations. Après l’heure de départ d’un trajet réservé, le passager peut enregistrer une note de 1 à 5 et un commentaire. La page Avis présente les avis de son établissement.</li>
+</ol>
+</section>
+<section>
+<h2>4. Règles de gestion</h2>
+<ul>
+<li>Chaque email correspond à un compte unique.</li>
+<li>Le départ et la destination doivent être renseignés et différents. Le départ doit être futur et le nombre de places compris entre 1 et 9.</li>
+<li>Une proposition commence en attente. Une confirmation la rend visible à la recherche si le départ est futur. Un refus la laisse dans l’historique du conducteur.</li>
+<li>La recherche et la réservation concernent les trajets confirmés de l’établissement du passager.</li>
+<li>Un membre ne réserve pas son propre trajet. Une seule réservation est possible par passager et par trajet.</li>
+<li>Le serveur vérifie les places disponibles lors de la réservation et enregistre celle-ci dans une transaction.</li>
+<li>Un avis est lié à une réservation du passager connecté après l’heure de départ. Une réservation ne reçoit qu’un avis.</li>
+</ul>
+</section>
+<section>
+<h2>5. Architecture et données</h2>
+<p>L’interface utilise HTML, CSS et JavaScript. Elle appelle une API JSON fournie par le serveur Node.js. Les comptes, trajets, réservations et avis sont conservés dans SQLite.</p>
+<table>
+<tr><th>Entité</th><th>Données et relations</th></tr>
+<tr><td>Utilisateur</td><td>Nom, email, établissement et rôle. Un conducteur peut proposer plusieurs trajets.</td></tr>
+<tr><td>Trajet</td><td>Conducteur, départ, destination, date et heure, places et statut.</td></tr>
+<tr><td>Réservation</td><td>Passager, trajet, nombre de places et statut confirmé.</td></tr>
+<tr><td>Avis</td><td>Réservation, note et commentaire.</td></tr>
+</table>
+</section>
+<section>
+<h2>6. API de l’application</h2>
+<table>
+<tr><th>Méthode</th><th>Route</th><th>Usage</th></tr>
+<tr><td>POST</td><td>/api/register</td><td>Créer un compte avec son rôle.</td></tr>
+<tr><td>POST</td><td>/api/login, /api/logout</td><td>Ouvrir ou fermer une session.</td></tr>
+<tr><td>GET</td><td>/api/me</td><td>Lire la session courante.</td></tr>
+<tr><td>GET</td><td>/api/trips</td><td>Rechercher les trajets confirmés.</td></tr>
+<tr><td>POST</td><td>/api/trips</td><td>Soumettre un trajet en attente.</td></tr>
+<tr><td>GET</td><td>/api/admin/trips</td><td>Afficher les demandes en attente.</td></tr>
+<tr><td>POST</td><td>/api/admin/trips/{id}</td><td>Confirmer ou refuser une demande.</td></tr>
+<tr><td>POST</td><td>/api/bookings</td><td>Réserver des places.</td></tr>
+<tr><td>GET</td><td>/api/history</td><td>Consulter son historique.</td></tr>
+<tr><td>GET, POST</td><td>/api/reviews</td><td>Consulter ou déposer un avis.</td></tr>
+</table>
+</section>
+<section>
+<h2>7. Diagrammes UML</h2><p><a href="Diagrammes_UML.html">Consulter les diagrammes détaillés et les scénarios des acteurs</a></p>
+<figure><img src="diagrams/Use_Case.svg" alt="Cas d’utilisation des quatre acteurs" style="width:100%"></figure>
+<figure><img src="diagrams/Class_Diagram.svg" alt="Relations entre utilisateur, trajet, réservation et avis" style="width:100%"></figure>
+<figure><img src="diagrams/Sequence_Validation.svg" alt="Soumission et validation administrative" style="width:100%"></figure>
+<figure><img src="diagrams/Sequence_Reservation.svg" alt="Recherche et réservation d’un trajet confirmé" style="width:100%"></figure>
+</section>
+<footer><a href="Charte_de_projet.html">Charte de projet</a> · <a href="Charte_graphique.html">Charte graphique</a> · <a href="Guide_utilisateur.html">Guide utilisateur</a></footer>
+</main>
+</body>
+</html>

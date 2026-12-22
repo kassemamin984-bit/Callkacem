@@ -1,0 +1,1 @@
+{"name":"callkacem","version":"1.0.0","type":"module","scripts":{"start":"node backend/server.js"},"engines":{"node":">=22.13"}}
